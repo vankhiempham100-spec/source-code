@@ -1,0 +1,85 @@
+﻿@model DETAICUOIKY_LTW.Models.SANPHAM
+@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    string[] danhSachAnh = !string.IsNullOrEmpty(Model.HinhAnh)
+                           ? Model.HinhAnh.Split(';')
+                           : new string[0];
+}
+@section styles {
+    <link href="~/Content/sanpham.css" rel="stylesheet" />
+    <link href="~/Content/sanpham_details.css" rel="stylesheet" />
+}
+<div class="sp-details-wrapper">
+
+    <div style="margin-bottom: 20px;">
+        <a href="@Url.Action("Index")" class="sp-btn sp-btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="sp-detail-card">
+
+        <div class="sp-image-column">
+            <div class="sp-slider-container">
+                @if (danhSachAnh.Length > 0)
+                {
+                    for (int i = 0; i < danhSachAnh.Length; i++)
+                    {
+                        <div class="my-slides">
+                            <img src="~/Images/@danhSachAnh[i]" class="sp-auto-fallback">
+                        </div>
+                    }
+                    if (danhSachAnh.Length > 1)
+                    {
+                        @* 🌟 ĐÃ SỬA: Xóa onclick, thêm class js-prev và js-next để viết mã lắng nghe từ xa *@
+                        <button class="nav-btn prev-btn js-prev">❮</button>
+                        <button class="nav-btn next-btn js-next">❯</button>
+                    }
+                }
+                else
+                {
+                    <div class="my-slides" style="display:block;"><img src="~/Images/no-image.jpg"></div>
+                }
+            </div>
+            @if (danhSachAnh.Length > 1)
+            {
+                <div class="dot-wrapper">
+                    @for (int i = 0; i < danhSachAnh.Length; i++)
+                    {
+                        @* 🌟 ĐÃ SỬA: Xóa onclick, dùng class js-dot và data-index để truyền số thứ tự ảnh vào JS *@
+                        <span class="dot js-dot" data-index="@(i + 1)"></span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="sp-info-column">
+            <h1 class="product-title">@Model.TenSanPham</h1>
+            <div class="product-price">@string.Format("{0:N0} VNĐ", Model.Gia)</div>
+
+            <table class="info-table">
+                <tr><td class="label">Mã sản phẩm:</td><td class="value">#@Model.MaSanPham</td></tr>
+                <tr><td class="label">Số lượng tồn:</td><td class="value">@Model.SoLuongTon</td></tr>
+                <tr><td class="label">Danh mục:</td><td class="value">@(Model.DANHMUC != null ? Model.DANHMUC.TenDanhMuc : "N/A")</td></tr>
+            </table>
+
+            <div class="desc-box" style="margin-top:20px; padding:15px; background:#f9f9f9; border-left:4px solid #2E7D32;">
+                <b>Mô tả:</b>
+                @* Thêm style thuộc tính pre-line để tự động nhận diện dấu xuống dòng từ DB *@
+                <p style="white-space: pre-line; line-height: 1.6; color: #555;">@Model.MoTa</p>
+            </div>
+
+            <div style="margin-top: 30px; text-align: right;">
+                <a href="@Url.Action("Edit", new { id = Model.MaSanPham })" class="sp-btn sp-btn-warning" style="padding: 12px 25px; font-size: 16px;">
+                    <i class="fa-solid fa-pen-to-square"></i> Sửa thông tin
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script src="~/Scripts/sanpham_details.js"></script>
+}

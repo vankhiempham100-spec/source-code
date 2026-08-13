@@ -1,0 +1,70 @@
+﻿@model DETAICUOIKY_LTW.Models.SANPHAM
+
+@{
+    ViewBag.Title = "Thêm mới sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@section styles {
+    <link href="~/Content/sanpham.css" rel="stylesheet" />
+}
+
+<div class="sp-container">
+    <div class="sp-header">
+        <h2 class="sp-title">Thêm Sản Phẩm Mới</h2>
+        <a href="@Url.Action("Index")" class="sp-btn sp-btn-secondary">Quay lại</a>
+    </div>
+
+    @using (Html.BeginForm("Create", "SanphamAdmin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="sp-form-group">
+            <label class="sp-form-label">Tên sản phẩm (*)</label>
+            @Html.TextBoxFor(m => m.TenSanPham, new { @class = "sp-form-control", required = "required" })
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <div class="sp-form-group" style="flex: 1;">
+                <label class="sp-form-label">Giá bán (*)</label>
+                @Html.TextBoxFor(m => m.Gia, new { @class = "sp-form-control", type = "number", min = "0", required = "required" })
+            </div>
+
+            @* Bổ sung ô Số lượng tồn kho để không bị lỗi rỗng khi tạo mới *@
+            <div class="sp-form-group" style="flex: 1;">
+                <label class="sp-form-label">Số lượng tồn kho (*)</label>
+                @Html.TextBoxFor(model => model.SoLuongTon, new { @class = "sp-form-control", @type = "number", @min = "0", @required = "required" })
+            </div>
+
+            <div class="sp-form-group" style="flex: 1;">
+                <label class="sp-form-label">Thuộc danh mục</label>
+                @Html.DropDownList("MaDanhMuc", null, "--- Chọn danh mục ---", new { @class = "sp-form-control", required = "required" })
+            </div>
+        </div>
+
+        <div class="sp-form-group">
+            <label class="sp-form-label">Mô tả sản phẩm</label>
+            @Html.TextAreaFor(m => m.MoTa, new { @class = "sp-form-control", rows = "4" })
+        </div>
+
+        @* KHU VỰC UPLOAD NHIỀU ẢNH *@
+        <div class="sp-form-group">
+            <label class="sp-form-label">Hình ảnh minh họa (Có thể chọn nhiều ảnh)</label>
+
+            @* Thêm multiple="multiple" và đổi tên thành HinhAnhUploads (số nhiều) *@
+            <input type="file" name="HinhAnhUploads" id="multiImageUpload" class="sp-form-control" accept="image/*" multiple="multiple" />
+
+            @* Container để chứa nhiều ảnh preview thay vì 1 thẻ img *@
+            <div id="multiImagePreviewContainer" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;"></div>
+        </div>
+
+        <button type="submit" class="sp-btn sp-btn-primary" style="width: 100%; font-size: 16px; padding: 12px; margin-top: 20px;">
+            LƯU SẢN PHẨM
+        </button>
+    }
+</div>
+
+@section scripts {
+<script src="~/Scripts/sanpham.js"></script>
+}

@@ -1,0 +1,132 @@
+﻿@using PagedList.Mvc;
+@using PagedList;
+@model IPagedList<DETAICUOIKY_LTW.Models.SANPHAM>
+@{
+    ViewBag.Title = "Danh sách sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@section styles {
+    <link href="~/Content/sanpham.css" rel="stylesheet" />
+}
+
+<div class="sp-container">
+    <div class="sp-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 class="sp-title" style="margin: 0;"><i class="fa-solid fa-boxes-stacked"></i> Danh mục sản phẩm</h2>
+        <a href="@Url.Action("Create")" class="sp-btn sp-btn-primary"><i class="fa-solid fa-plus"></i> Thêm sản phẩm</a>
+    </div>
+
+    @using (Html.BeginForm("Index", "SanphamAdmin", FormMethod.Get))
+    {
+        <div class="admin-filter-bar">
+            <input type="text"
+                   name="searchString"
+                   value="@ViewBag.CurrentFilter"
+                   placeholder="Nhập tên sản phẩm cần tìm..."
+                   class="admin-filter-input" />
+
+            @Html.DropDownList("maDanhMuc", ViewBag.DanhMucList as SelectList, "Tất cả danh mục", new { @class = "admin-filter-select" })
+
+            <button type="submit" class="admin-filter-submit">
+                <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+            </button>
+
+            @if (!string.IsNullOrEmpty(ViewBag.CurrentFilter) || ViewBag.CurrentCategory != null)
+            {
+                <a href="@Url.Action("Index", "SanphamAdmin")" class="admin-filter-clear">
+                    <i class="fa-solid fa-xmark"></i> Hủy tìm kiếm
+                </a>
+            }
+        </div>
+    }
+
+    <table class="sp-table">
+        <thead>
+            <tr>
+                <th>Hình ảnh</th>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Giá bán</th>
+                <th style="text-align: center; width: 120px;">Tồn kho</th>
+                <th style="text-align: center; width: 150px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.HinhAnh))
+                            {
+                                var imgName = item.HinhAnh.Split(';')[0];
+                                <img src="~/Images/@imgName" class="sp-img-thumbnail" style="width:70px; height:70px; object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <img src="~/Images/no-image.jpg" class="sp-img-thumbnail" style="width:70px; height:70px;" />
+                            }
+                        </td>
+                        <td style="font-weight: bold; color: #2E7D32; vertical-align: middle;">@item.TenSanPham</td>
+                        <td style="vertical-align: middle;">@(item.DANHMUC != null ? item.DANHMUC.TenDanhMuc : "Trống")</td>
+                        <td style="color: #e74c3c; font-weight: bold; vertical-align: middle;">@string.Format("{0:N0} VNĐ", item.Gia)</td>
+
+                        <td style="text-align: center; vertical-align: middle;">
+                            @if ((item.SoLuongTon ?? 0) <= 0)
+                            {
+                                <span style="display: inline-block; color: #dc3545; font-weight: bold; background: #f8d7da; padding: 4px 12px; border-radius: 4px;">
+                                    @(item.SoLuongTon ?? 0)
+                                </span>
+                            }
+                            else if ((item.SoLuongTon ?? 0) <= 10)
+                            {
+                                <span style="display: inline-block; color: #856404; font-weight: bold; background: #fff3cd; padding: 4px 12px; border-radius: 4px;">
+                                    @(item.SoLuongTon ?? 0)
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="display: inline-block; color: #155724; font-weight: bold; background: #d4edda; padding: 4px 12px; border-radius: 4px;">
+                                    @(item.SoLuongTon ?? 0)
+                                </span>
+                            }
+                        </td>
+
+                        <td style="vertical-align: middle;">
+                            <div style="display: flex; justify-content: center; gap: 6px;">
+                                <a href="@Url.Action("Details", new { id = item.MaSanPham })" class="sp-btn sp-btn-secondary" title="Xem"><i class="fa-solid fa-eye"></i></a>
+                                <a href="@Url.Action("Edit", new { id = item.MaSanPham })" class="sp-btn sp-btn-warning" title="Sửa"><i class="fa-solid fa-pen"></i></a>
+                                <a href="@Url.Action("Delete", new { id = item.MaSanPham })" class="sp-btn sp-btn-danger" title="Xóa"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #64748b; font-size: 15px; font-weight: 500; background-color: #f8fafc;">
+                        <i class="fa-solid fa-triangle-exclamation" style="color: #94a3b8; margin-right: 8px; font-size: 18px;"></i>
+                        Không tìm thấy sản phẩm nào phù hợp với từ khóa "@ViewBag.CurrentFilter"
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="pagination-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #E6ECE8;">
+    <div class="pagination-info" style="color: #7F8C8D; font-size: 14px;">
+        Hiển thị sản phẩm từ @(Model.FirstItemOnPage) đến @(Model.LastItemOnPage) (Tổng số: @Model.TotalItemCount nông sản)
+    </div>
+    <div class="pagination-controls">
+        @* Giữ nguyên từ khóa searchString và maDanhMuc khi bấm sang trang khác *@
+        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, searchString = ViewBag.CurrentFilter, maDanhMuc = ViewBag.CurrentCategory }))
+    </div>
+</div>
+
+
+@section scripts {
+    <script src="~/Scripts/sanpham.js"></script>
+}

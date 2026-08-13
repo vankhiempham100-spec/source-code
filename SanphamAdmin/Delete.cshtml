@@ -1,0 +1,45 @@
+﻿@model DETAICUOIKY_LTW.Models.SANPHAM
+@{
+    ViewBag.Title = "Xóa sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+@section styles {
+    <link href="~/Content/sanpham.css" rel="stylesheet" />
+}
+
+<div class="sp-container" style="border-top: 5px solid #F44336;">
+    <h2 style="color: #D32F2F; margin-top: 0;"><i class="fa-solid fa-triangle-exclamation"></i> CẢNH BÁO XÓA</h2>
+    <p style="font-size: 16px;">Bạn có chắc chắn muốn xóa vĩnh viễn sản phẩm <strong>@Model.TenSanPham</strong> không?</p>
+
+    <div style="background: #fff3f3; padding: 20px; border-radius: 8px; margin: 20px 0; display: flex; gap: 20px; align-items: center;">
+
+        @{
+            // 🌟 ĐÃ FIX CHÍ MẠNG: Tách chuỗi lấy hình ảnh đầu tiên giống bên trang Index để nhận diện hình
+            string imgName = "no-image.jpg"; // Hình mặc định phòng hờ nếu sản phẩm không có ảnh
+            if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                imgName = Model.HinhAnh.Split(';')[0];
+            }
+        }
+
+        @* Hiển thị hình ảnh đầu tiên đã được bóc tách mượt mà *@
+        <img src="~/Images/@imgName" class="sp-auto-fallback" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;" />
+
+        <div>
+            <h3 style="margin: 0 0 10px 0;">@Model.TenSanPham</h3>
+            <p style="margin: 0; color: #e74c3c; font-weight: bold;">@string.Format("{0:N0} VNĐ", Model.Gia)</p>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Delete", "SanphamAdmin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaSanPham)
+        <button type="submit" class="sp-btn sp-btn-danger">Xác nhận xóa</button>
+        <a href="@Url.Action("Index")" class="sp-btn sp-btn-secondary">Hủy bỏ</a>
+    }
+</div>
+
+@section scripts {
+    <script src="~/Scripts/sanpham.js"></script>
+}
